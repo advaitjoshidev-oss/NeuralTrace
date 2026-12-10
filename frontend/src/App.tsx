@@ -1,6 +1,7 @@
 
 import { useState } from "react";
 import type { LucideIcon } from "lucide-react";
+
 import {
   Activity,
   AlertTriangle,
@@ -21,6 +22,8 @@ import {
   Workflow,
   Zap,
 } from "lucide-react";
+
+import ProjectsPanel from "./components/ProjectsPanel";
 
 const navigation = [
   { label: "Overview", icon: LayoutDashboard },
@@ -69,6 +72,7 @@ function MetricCard({
         ) : (
           <ArrowDownRight size={15} className="text-emerald-400" />
         )}
+
         <span className="text-emerald-400">{change}</span>
         <span className="text-slate-500">vs previous period</span>
       </div>
@@ -77,14 +81,41 @@ function MetricCard({
 }
 
 const services = [
-  { name: "api-gateway", type: "API Gateway", status: "Healthy", latency: "42 ms" },
-  { name: "auth-service", type: "Authentication", status: "Healthy", latency: "86 ms" },
-  { name: "payment-service", type: "Payment API", status: "Warning", latency: "320 ms" },
+  {
+    name: "api-gateway",
+    type: "API Gateway",
+    status: "Healthy",
+    latency: "42 ms",
+  },
+  {
+    name: "auth-service",
+    type: "Authentication",
+    status: "Healthy",
+    latency: "86 ms",
+  },
+  {
+    name: "payment-service",
+    type: "Payment API",
+    status: "Warning",
+    latency: "320 ms",
+  },
 ];
 
 const incidents = [
-  { id: "INC-001", title: "High API response latency", service: "payment-service", severity: "High", status: "Investigating" },
-  { id: "INC-002", title: "Increased authentication errors", service: "auth-service", severity: "Medium", status: "Open" },
+  {
+    id: "INC-001",
+    title: "High API response latency",
+    service: "payment-service",
+    severity: "High",
+    status: "Investigating",
+  },
+  {
+    id: "INC-002",
+    title: "Increased authentication errors",
+    service: "auth-service",
+    severity: "Medium",
+    status: "Open",
+  },
 ];
 
 const bars = [34, 48, 39, 65, 52, 76, 58, 68, 44, 83, 61, 72];
@@ -98,13 +129,19 @@ function App() {
 
         {/* Sidebar */}
         <aside className="hidden w-64 shrink-0 flex-col border-r border-white/10 bg-[#0e1628] lg:flex">
+
           <div className="flex items-center gap-3 border-b border-white/10 px-6 py-6">
             <div className="rounded-xl bg-indigo-500 p-2">
               <Activity size={24} className="text-white" />
             </div>
+
             <div>
-              <h1 className="text-lg font-bold text-white">NeuralTrace</h1>
-              <p className="text-xs text-slate-500">AI Observability</p>
+              <h1 className="text-lg font-bold text-white">
+                NeuralTrace
+              </h1>
+              <p className="text-xs text-slate-500">
+                AI Observability
+              </p>
             </div>
           </div>
 
@@ -149,9 +186,12 @@ function App() {
               <div className="flex h-9 w-9 items-center justify-center rounded-full bg-indigo-500 font-bold text-white">
                 A
               </div>
+
               <div>
                 <p className="text-sm font-medium text-white">Admin</p>
-                <p className="text-xs text-slate-500">Project workspace</p>
+                <p className="text-xs text-slate-500">
+                  Project workspace
+                </p>
               </div>
             </div>
           </div>
@@ -159,10 +199,16 @@ function App() {
 
         {/* Main content */}
         <div className="min-w-0 flex-1">
+
+          {/* Header */}
           <header className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 bg-[#0e1628] px-5 py-4 sm:px-8">
             <div>
-              <h2 className="text-lg font-semibold text-white">NeuralTrace</h2>
-              <p className="text-xs text-slate-500">Observability workspace</p>
+              <h2 className="text-lg font-semibold text-white">
+                NeuralTrace
+              </h2>
+              <p className="text-xs text-slate-500">
+                Observability workspace
+              </p>
             </div>
 
             <div className="flex items-center gap-3">
@@ -181,13 +227,18 @@ function App() {
             </div>
           </header>
 
+          {/* Page content */}
           <main className="mx-auto max-w-7xl px-5 py-8 sm:px-8">
 
+            {/* Overview page */}
             {activePage === "Overview" ? (
               <>
                 <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
                   <div>
-                    <h1 className="text-2xl font-bold text-white">Overview</h1>
+                    <h1 className="text-2xl font-bold text-white">
+                      Overview
+                    </h1>
+
                     <p className="mt-1 text-sm text-slate-400">
                       Monitor your application health and performance.
                     </p>
@@ -208,6 +259,7 @@ function App() {
                     icon={Server}
                     color="bg-indigo-500/15 text-indigo-400"
                   />
+
                   <MetricCard
                     title="Active Incidents"
                     value="02"
@@ -216,6 +268,7 @@ function App() {
                     color="bg-rose-500/15 text-rose-400"
                     positive={false}
                   />
+
                   <MetricCard
                     title="Detected Anomalies"
                     value="07"
@@ -224,6 +277,7 @@ function App() {
                     color="bg-amber-500/15 text-amber-400"
                     positive={false}
                   />
+
                   <MetricCard
                     title="Average Latency"
                     value="184 ms"
@@ -235,14 +289,19 @@ function App() {
 
                 {/* Chart and service health */}
                 <div className="mt-6 grid gap-6 xl:grid-cols-3">
+
                   <section className="rounded-xl border border-white/10 bg-[#111a2d] p-5 xl:col-span-2">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div>
-                        <h3 className="font-semibold text-white">Application Performance</h3>
+                        <h3 className="font-semibold text-white">
+                          Application Performance
+                        </h3>
+
                         <p className="mt-1 text-xs text-slate-500">
                           Sample request activity
                         </p>
                       </div>
+
                       <span className="rounded-lg border border-white/10 px-3 py-2 text-xs text-slate-400">
                         Last 12 hours
                       </span>
@@ -271,7 +330,10 @@ function App() {
                   </section>
 
                   <section className="rounded-xl border border-white/10 bg-[#111a2d] p-5">
-                    <h3 className="font-semibold text-white">Service Health</h3>
+                    <h3 className="font-semibold text-white">
+                      Service Health
+                    </h3>
+
                     <p className="mt-1 text-xs text-slate-500">
                       Example service status
                     </p>
@@ -283,6 +345,7 @@ function App() {
                             <p className="text-sm font-medium text-white">
                               {service.name}
                             </p>
+
                             <span
                               className={`text-xs ${
                                 service.status === "Healthy"
@@ -293,6 +356,7 @@ function App() {
                               {service.status}
                             </span>
                           </div>
+
                           <div className="mt-1 flex justify-between text-xs text-slate-500">
                             <span>{service.type}</span>
                             <span>{service.latency}</span>
@@ -303,15 +367,19 @@ function App() {
                   </section>
                 </div>
 
-                {/* Incidents */}
+                {/* Recent incidents */}
                 <section className="mt-6 overflow-hidden rounded-xl border border-white/10 bg-[#111a2d]">
                   <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
                     <div>
-                      <h3 className="font-semibold text-white">Recent Incidents</h3>
+                      <h3 className="font-semibold text-white">
+                        Recent Incidents
+                      </h3>
+
                       <p className="mt-1 text-xs text-slate-500">
                         Example incident records
                       </p>
                     </div>
+
                     <Clock3 size={19} className="text-slate-500" />
                   </div>
 
@@ -325,21 +393,33 @@ function App() {
                           <th className="px-5 py-3">Status</th>
                         </tr>
                       </thead>
+
                       <tbody>
                         {incidents.map((incident) => (
-                          <tr key={incident.id} className="border-t border-white/5">
+                          <tr
+                            key={incident.id}
+                            className="border-t border-white/5"
+                          >
                             <td className="px-5 py-4">
-                              <p className="font-medium text-white">{incident.title}</p>
-                              <p className="mt-1 text-xs text-slate-500">{incident.id}</p>
+                              <p className="font-medium text-white">
+                                {incident.title}
+                              </p>
+
+                              <p className="mt-1 text-xs text-slate-500">
+                                {incident.id}
+                              </p>
                             </td>
+
                             <td className="whitespace-nowrap px-5 py-4 text-slate-400">
                               {incident.service}
                             </td>
+
                             <td className="px-5 py-4">
                               <span className="rounded-md bg-rose-500/10 px-2 py-1 text-xs text-rose-400">
                                 {incident.severity}
                               </span>
                             </td>
+
                             <td className="whitespace-nowrap px-5 py-4 text-slate-400">
                               {incident.status}
                             </td>
@@ -350,16 +430,28 @@ function App() {
                   </div>
                 </section>
               </>
+            ) : activePage === "Projects" ? (
+
+              /* Real MySQL-backed Projects page */
+              <ProjectsPanel />
+
             ) : (
+
+              /* Other modules - coming soon */
               <section className="rounded-xl border border-white/10 bg-[#111a2d] p-8">
                 <div className="mb-4 inline-flex rounded-xl bg-indigo-500/15 p-3 text-indigo-400">
                   <Database size={25} />
                 </div>
-                <h1 className="text-2xl font-bold text-white">{activePage}</h1>
+
+                <h1 className="text-2xl font-bold text-white">
+                  {activePage}
+                </h1>
+
                 <p className="mt-2 text-sm text-slate-400">
                   The {activePage} module will be implemented in an upcoming
                   development stage.
                 </p>
+
                 <button
                   onClick={() => setActivePage("Overview")}
                   className="mt-5 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500"
@@ -369,10 +461,12 @@ function App() {
               </section>
             )}
 
+            {/* Footer */}
             <footer className="mt-8 flex flex-wrap justify-between gap-2 border-t border-white/10 pt-5 text-xs text-slate-500">
               <span>NeuralTrace © 2026</span>
               <span>Frontend prototype • Sample data only</span>
             </footer>
+
           </main>
         </div>
       </div>
