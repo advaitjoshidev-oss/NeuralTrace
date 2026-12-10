@@ -1,12 +1,14 @@
 
 import os
 from pathlib import Path
+from collections.abc import Generator
 
 from dotenv import load_dotenv
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import URL
+from sqlalchemy.orm import Session, sessionmaker
 
-# Load environment variables from backend/.env
+# Load backend/.env
 BACKEND_DIR = Path(__file__).resolve().parents[2]
 load_dotenv(BACKEND_DIR / ".env")
 
@@ -18,7 +20,7 @@ def required_env(name: str) -> str:
     return value
 
 
-# Build the MySQL connection URL safely
+# MySQL connection configuration
 DATABASE_URL = URL.create(
     drivername="mysql+pymysql",
     username=required_env("MYSQL_USER"),
@@ -29,12 +31,26 @@ DATABASE_URL = URL.create(
     query={"charset": "utf8mb4"},
 )
 
-# Create SQLAlchemy engine
 engine = create_engine(
     DATABASE_URL,
     pool_pre_ping=True,
     pool_recycle=3600,
 )
+
+# Create a database session factory
+SessionLocal = sessionmaker(
+    bind=engine,
+    autoflush=False,
+    autocommit=False,
+)
+
+
+def get_db() -> Generator[Session, None, None]:
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
 
 
 def test_database_connection():
