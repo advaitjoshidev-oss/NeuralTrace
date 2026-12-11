@@ -3,18 +3,18 @@ from opentelemetry import trace
 
 from opentelemetry.sdk.resources import Resource
 from opentelemetry.sdk.trace import TracerProvider
-from opentelemetry.sdk.trace.export import (
-    SimpleSpanProcessor,
-    ConsoleSpanExporter,
+
+from opentelemetry.sdk.trace.export import BatchSpanProcessor
+
+from opentelemetry.exporter.otlp.proto.http.trace_exporter import (
+    OTLPSpanExporter
 )
 
 
 def configure_tracing(service_name: str):
     """
-    Configure OpenTelemetry for a microservice.
-
-    Each microservice gets its own service.name
-    and exports traces to its terminal.
+    Configure OpenTelemetry and send traces
+    to the centralized NeuralTrace Collector.
     """
 
     resource = Resource.create({
@@ -25,14 +25,17 @@ def configure_tracing(service_name: str):
 
     provider = TracerProvider(resource=resource)
 
-    # Export spans immediately to the console.
-    processor = SimpleSpanProcessor(
-        ConsoleSpanExporter()
+    # Send traces to the local OpenTelemetry Collector
+    exporter = OTLPSpanExporter(
+        endpoint="http://127.0.0.1:4318/v1/traces"
     )
+
+    # Batch spans before export
+    processor = BatchSpanProcessor(exporter)
 
     provider.add_span_processor(processor)
 
-    # Register the provider for this application process.
+    # Register tracing provider
     trace.set_tracer_provider(provider)
 
     return trace.get_tracer(service_name)
