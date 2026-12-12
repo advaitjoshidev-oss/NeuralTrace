@@ -1,11 +1,14 @@
 
 from datetime import datetime, timezone
+from time import perf_counter
 
 from fastapi import FastAPI
 from pydantic import BaseModel, Field
 
 from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
+
 from telemetry.tracing import configure_tracing
+from telemetry.metrics import configure_metrics
 
 
 # Initialize FastAPI application
@@ -16,8 +19,13 @@ app = FastAPI(
 )
 
 
-# Configure OpenTelemetry
+# Configure OpenTelemetry tracing
 tracer = configure_tracing("order-service")
+
+# Configure OpenTelemetry metrics
+_meter_provider, operations_counter, operation_duration = (
+    configure_metrics("order-service")
+)
 
 # Automatically trace incoming HTTP requests
 FastAPIInstrumentor.instrument_app(app)
@@ -66,24 +74,46 @@ def get_orders():
     return orders
 
 
-# Create order with custom OpenTelemetry span
+# Create order with tracing and metrics
 @app.post("/orders", status_code=201)
 def create_order(payload: OrderCreate):
 
-    with tracer.start_as_current_span("orders.create") as span:
+    started_at = perf_counter()
+    operation_status = "error"
 
-        order = {
-            "id": len(orders) + 1,
-            **payload.model_dump(),
-            "status": "created",
-            "created_at": datetime.now(timezone.utc).isoformat()
+    try:
+        with tracer.start_as_current_span("orders.create") as span:
+
+            order = {
+                "id": len(orders) + 1,
+                **payload.model_dump(),
+                "status": "created",
+                "created_at": datetime.now(timezone.utc).isoformat()
+            }
+
+            orders.append(order)
+
+            # Add tracing attributes
+            span.set_attribute("order.id", order["id"])
+            span.set_attribute("order.product", payload.product_name)
+            span.set_attribute("order.amount", payload.amount)
+
+            operation_status = "success"
+
+            return order
+
+    finally:
+        # Calculate operation duration
+        duration = perf_counter() - started_at
+
+        # Metric attributes
+        attributes = {
+            "operation": "orders.create",
+            "status": operation_status
         }
 
-        orders.append(order)
+        # Count completed or failed operations
+        operations_counter.add(1, attributes)
 
-        # Add useful tracing attributes
-        span.set_attribute("order.id", order["id"])
-        span.set_attribute("order.product", payload.product_name)
-        span.set_attribute("order.amount", payload.amount)
-
-        return order
+        # Record operation execution time
+        operation_duration.record(duration, attributes)
